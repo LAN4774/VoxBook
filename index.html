@@ -11,14 +11,15 @@
     :root {
       --bg: #0b0c14;
       --surface: rgba(25, 27, 44, 0.72);
-      --surface-strong: rgba(20, 22, 36, 0.94);
-      --border: rgba(255, 255, 255, 0.1);
+      --surface-strong: rgba(18, 20, 34, 0.96);
+      --border: rgba(255, 255, 255, 0.11);
       --text: #f3f4ff;
       --muted: #98a0c2;
       --accent: #6c63ff;
       --accent-glow: rgba(108, 99, 255, 0.45);
       --accent-2: #4f46e5;
       --mint: #34d399;
+      --danger: #f87171;
       --cover-1: #2b2369;
       --cover-2: #5b3fd6;
       --font-size: 18px;
@@ -37,6 +38,8 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     body {
@@ -45,17 +48,16 @@
       flex-direction: column;
     }
 
-    /* Мягкий фон с подсветкой под цвет обложки */
     .ambient-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(60% 45% at 50% 28%, var(--accent-glow), transparent 72%),
-        radial-gradient(50% 40% at 80% 80%, rgba(79, 70, 229, 0.18), transparent 70%),
+        radial-gradient(62% 46% at 50% 28%, var(--accent-glow), transparent 72%),
+        radial-gradient(50% 40% at 80% 80%, rgba(79, 70, 229, 0.16), transparent 70%),
         linear-gradient(180deg, #0d0f1d 0%, #090a12 100%);
-      transition: background 0.6s ease;
+      transition: background 0.5s ease;
     }
 
     .app {
@@ -68,6 +70,8 @@
       max-width: 520px;
       margin: 0 auto;
     }
+
+    svg { display: block; flex-shrink: 0; }
 
     /* Верхняя панель */
     .topbar {
@@ -94,8 +98,7 @@
       -webkit-backdrop-filter: blur(18px);
       cursor: pointer;
     }
-
-    .pill-btn:active { transform: scale(0.97); }
+    .pill-btn:active { transform: scale(0.96); }
 
     .brand {
       display: inline-flex;
@@ -116,16 +119,15 @@
       width: 2.5px;
       border-radius: 4px;
       background: var(--accent);
-      animation: wave 1.2s ease-in-out infinite;
+      animation: wave 1.1s ease-in-out infinite;
     }
     .wave-icon span:nth-child(1) { height: 7px; animation-delay: 0s; }
     .wave-icon span:nth-child(2) { height: 15px; animation-delay: 0.15s; }
     .wave-icon span:nth-child(3) { height: 11px; animation-delay: 0.3s; }
     .wave-icon span:nth-child(4) { height: 6px; animation-delay: 0.45s; }
     body:not(.playing) .wave-icon span { animation: none; opacity: 0.65; }
-
     @keyframes wave {
-      0%, 100% { transform: scaleY(0.55); }
+      0%, 100% { transform: scaleY(0.5); }
       50% { transform: scaleY(1.1); }
     }
 
@@ -147,14 +149,14 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding-bottom: 100px;
-      gap: 18px;
+      padding-bottom: 108px;
+      gap: 16px;
     }
 
     .hero-cover {
-      width: 192px;
-      height: 256px;
-      border-radius: 18px;
+      width: 190px;
+      height: 252px;
+      border-radius: 20px;
       background:
         radial-gradient(circle at 30% 20%, rgba(255,255,255,0.22), transparent 55%),
         linear-gradient(155deg, var(--cover-2), var(--cover-1));
@@ -169,13 +171,12 @@
       transition: transform 0.2s ease, box-shadow 0.4s ease;
     }
     .hero-cover:active { transform: scale(0.97); }
-
     .hero-monogram {
       font-size: 46px;
       font-weight: 700;
       letter-spacing: -0.04em;
-      color: rgba(255,255,255,0.94);
-      margin-top: 8px;
+      color: rgba(255,255,255,0.95);
+      margin-top: 10px;
     }
     .hero-cover-title {
       font-size: 13px;
@@ -183,7 +184,7 @@
       line-height: 1.3;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: rgba(255,255,255,0.9);
+      color: rgba(255,255,255,0.92);
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
@@ -191,8 +192,8 @@
     }
     .hero-cover-author {
       font-size: 11px;
-      color: rgba(255,255,255,0.7);
-      letter-spacing: 0.04em;
+      color: rgba(255,255,255,0.72);
+      margin-top: 4px;
     }
 
     .home-title {
@@ -203,7 +204,7 @@
       max-width: 92%;
     }
     .home-author {
-      margin: -10px 0 0;
+      margin: -8px 0 0;
       font-size: 14px;
       color: var(--muted);
     }
@@ -232,6 +233,7 @@
       margin-top: 4px;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 10px;
       padding: 14px 32px;
       border: none;
@@ -245,19 +247,20 @@
     }
     .primary-cta:active { transform: scale(0.97); }
 
-    /* Экран чтения книги */
+    /* Экран чтения книги (постраничный со свайпом) */
     .reader-topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: calc(12px + var(--safe-top)) 14px 10px;
+      padding: calc(12px + var(--safe-top)) 0 10px;
       flex-shrink: 0;
     }
     .reader-title-wrap {
       flex: 1;
       text-align: center;
       min-width: 0;
+      cursor: pointer;
     }
     .reader-chapter {
       font-size: 13px;
@@ -286,6 +289,13 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
+      padding: 0;
+    }
+    .icon-btn:active { transform: scale(0.93); }
+    .icon-btn.active {
+      border-color: rgba(124, 116, 255, 0.7);
+      background: rgba(108, 99, 255, 0.25);
+      color: #fff;
     }
     .font-group {
       display: inline-flex;
@@ -302,46 +312,83 @@
       color: var(--text);
       font-size: 12px;
       font-weight: 600;
-      padding: 8px 10px;
+      padding: 8px 9px;
       cursor: pointer;
     }
 
     .reader-card {
+      position: relative;
       flex: 1;
       min-height: 0;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      background: rgba(18, 20, 34, 0.72);
+      display: flex;
+      flex-direction: column;
+      background: rgba(18, 20, 34, 0.74);
       border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 20px 18px 120px;
-      margin-bottom: 12px;
+      padding: 20px 18px 14px;
+      margin-bottom: calc(96px + var(--safe-bottom));
+      overflow: hidden;
+      touch-action: pan-y;
     }
-    .sentence {
-      display: inline;
+    .page-content {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
       font-family: Georgia, "Times New Roman", serif;
       font-size: var(--font-size);
-      line-height: 1.72;
-      color: rgba(243, 244, 255, 0.9);
-      padding: 2px 3px;
+      line-height: 1.7;
+      color: rgba(243, 244, 255, 0.92);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .page-content.swipe-left { transform: translateX(-18px); opacity: 0.4; }
+    .page-content.swipe-right { transform: translateX(18px); opacity: 0.4; }
+
+    .sentence {
+      display: inline;
+      padding: 1px 2px;
       border-radius: 6px;
       cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease;
+      transition: background 0.18s ease, color 0.18s ease;
     }
     .sentence.active {
-      background: rgba(108, 99, 255, 0.26);
+      background: rgba(108, 99, 255, 0.28);
       color: #fff;
       box-shadow: 0 0 0 2px rgba(108, 99, 255, 0.16);
     }
-    .sentence + .sentence { margin-left: 2px; }
     .word.active {
-      background: rgba(124, 116, 255, 0.72);
+      background: rgba(124, 116, 255, 0.78);
       color: #fff;
       border-radius: 4px;
       padding: 0 2px;
     }
 
-    /* Нижний мини-плеер */
+    .page-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      margin-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      font-size: 12px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .page-nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .page-nav-btn:disabled { opacity: 0.35; }
+
+    /* Нижний мини-плеер (единый стиль SVG-кнопок) */
     .mini-player {
       position: fixed;
       left: 50%;
@@ -350,7 +397,7 @@
       width: calc(100% - 28px);
       max-width: 492px;
       z-index: 15;
-      background: rgba(22, 24, 40, 0.86);
+      background: rgba(22, 24, 40, 0.88);
       border: 1px solid rgba(255,255,255,0.12);
       border-radius: 22px;
       padding: 10px 14px 12px;
@@ -418,28 +465,55 @@
       flex-shrink: 0;
     }
     .ctrl-btn {
+      position: relative;
       width: 34px;
       height: 34px;
       border-radius: 999px;
-      border: none;
-      background: transparent;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.06);
       color: var(--text);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 15px;
       cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s ease, background 0.15s ease;
     }
+    .ctrl-btn:active { transform: scale(0.92); }
     .ctrl-btn.play {
       width: 42px;
       height: 42px;
+      border: none;
       background: linear-gradient(135deg, #7c74ff, var(--accent-2));
-      box-shadow: 0 6px 18px var(--accent-glow);
+      color: #fff;
+      box-shadow: 0 6px 20px var(--accent-glow);
     }
-    .speed-btn {
-      padding: 5px 9px;
+    .ctrl-btn.timer-on {
+      border-color: rgba(52, 211, 153, 0.5);
+      background: rgba(52, 211, 153, 0.18);
+      color: var(--mint);
+    }
+    .timer-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: var(--mint);
+      color: #09121a;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 4px;
       border-radius: 999px;
-      border: 1px solid var(--border);
+      line-height: 1.2;
+      display: none;
+    }
+    .ctrl-btn.timer-on .timer-badge { display: block; }
+
+    .speed-btn {
+      min-width: 38px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.1);
       background: rgba(255,255,255,0.06);
       color: var(--text);
       font-size: 12px;
@@ -480,7 +554,6 @@
       gap: 12px;
     }
     .drawer.open { transform: translateX(0); }
-
     .drawer-head {
       display: flex;
       align-items: center;
@@ -497,6 +570,8 @@
       color: var(--text);
       font-size: 14px;
       outline: none;
+      user-select: text;
+      -webkit-user-select: text;
     }
     .search-input::placeholder { color: var(--muted); }
 
@@ -509,7 +584,7 @@
       padding: 11px 10px;
       border-radius: 14px;
       border: 1px solid var(--border);
-      background: rgba(108, 99, 255, 0.16);
+      background: rgba(108, 99, 255, 0.18);
       color: var(--text);
       font-size: 13px;
       font-weight: 600;
@@ -535,10 +610,7 @@
       border-radius: 9px;
       cursor: pointer;
     }
-    .tab-btn.active {
-      background: rgba(255,255,255,0.12);
-      color: var(--text);
-    }
+    .tab-btn.active { background: rgba(255,255,255,0.12); color: var(--text); }
 
     .drawer-list {
       flex: 1;
@@ -583,21 +655,29 @@
       text-overflow: ellipsis;
     }
     .item-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .del-btn {
+    .more-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
       border: none;
-      background: none;
+      background: transparent;
       color: var(--muted);
-      font-size: 16px;
-      padding: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
+      flex-shrink: 0;
     }
+    .more-btn:active { background: rgba(255,255,255,0.08); }
 
-    /* Модальное окно вставки текста */
+    /* Модальные окна */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(5,6,12,0.7);
+      background: rgba(5,6,12,0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -606,10 +686,10 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       width: 100%;
-      max-width: 420px;
+      max-width: 400px;
       background: #17192b;
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 18px;
       display: flex;
       flex-direction: column;
@@ -626,6 +706,26 @@
       font-size: 14px;
       resize: none;
       outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .menu-option {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .menu-option.danger { color: var(--danger); border-color: rgba(248,113,113,0.3); }
+    .menu-option.active {
+      border-color: rgba(52,211,153,0.5);
+      background: rgba(52,211,153,0.14);
+      color: var(--mint);
     }
 
     .toast {
@@ -633,7 +733,7 @@
       top: calc(16px + var(--safe-top));
       left: 50%;
       transform: translateX(-50%) translateY(-80px);
-      z-index: 80;
+      z-index: 90;
       background: #1e2238;
       border: 1px solid rgba(255,255,255,0.16);
       color: var(--text);
@@ -650,7 +750,6 @@
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
-    /* Скрытый input без жёстких accept-фильтров, чтобы iOS/Android всегда давали выбрать любой файл */
     #fileInput { display: none; }
   </style>
 </head>
@@ -661,7 +760,10 @@
     <!-- Главный экран (Вариант 3) -->
     <section id="homeScreen" class="screen active">
       <div class="topbar" style="padding-left:0;padding-right:0;">
-        <button class="pill-btn" id="openCatalogHome">☰ Каталог</button>
+        <button class="pill-btn" id="openCatalogHome">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          Каталог
+        </button>
         <div class="brand">
           <span>VoxBook</span>
           <span class="wave-icon"><span></span><span></span><span></span><span></span></span>
@@ -677,23 +779,30 @@
           </div>
         </div>
         <h1 class="home-title" id="homeTitle">Ночь над перевалами</h1>
-        <p class="home-author" id="homeAuthor">Демо-книга · Нажмите на обложку для чтения</p>
+        <p class="home-author" id="homeAuthor">Демо-книга</p>
         <div class="meta-chips">
           <span class="chip mint" id="homeProgressChip">0%</span>
           <span class="chip" id="homeCountChip">RU · 0 фр.</span>
         </div>
-        <button class="primary-cta" id="homePlayBtn">▶ Продолжить</button>
+        <button class="primary-cta" id="homePlayBtn">
+          <span id="homePlayIcon"></span>
+          <span id="homePlayText">Продолжить</span>
+        </button>
       </div>
     </section>
 
-    <!-- Экран открытой книги -->
+    <!-- Экран открытой книги (свайп по страницам) -->
     <section id="readerScreen" class="screen">
-      <div class="reader-topbar" style="padding-left:0;padding-right:0;">
+      <div class="reader-topbar">
         <div style="display:flex;gap:6px;">
-          <button class="icon-btn" id="backHomeBtn" title="На главную">‹</button>
-          <button class="icon-btn" id="openCatalogReader" title="Каталог">☰</button>
+          <button class="icon-btn" id="backHomeBtn" title="На главную">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button class="icon-btn" id="openChaptersBtn" title="Главы">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          </button>
         </div>
-        <div class="reader-title-wrap">
+        <div class="reader-title-wrap" id="readerTitleTap">
           <div class="reader-chapter" id="readerChapter">Глава 1</div>
           <div class="reader-book" id="readerBook">Книга</div>
         </div>
@@ -702,11 +811,20 @@
             <button id="fontDownBtn">A−</button>
             <button id="fontUpBtn">A+</button>
           </div>
-          <button class="icon-btn" id="bookmarkBtn" title="В закладки">🔖</button>
+          <button class="icon-btn" id="bookmarkBtn" title="В закладки">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18l-6-4-6 4V4z"/></svg>
+          </button>
         </div>
       </div>
 
-      <div class="reader-card" id="readerCard"></div>
+      <div class="reader-card" id="readerCard">
+        <div class="page-content" id="pageContent"></div>
+        <div class="page-footer">
+          <button class="page-nav-btn" id="pagePrevBtn">‹ Назад</button>
+          <span id="pageIndicator">Стр. 1 / 1</span>
+          <button class="page-nav-btn" id="pageNextBtn">Вперёд ›</button>
+        </div>
+      </div>
     </section>
   </div>
 
@@ -722,11 +840,18 @@
         </div>
       </div>
       <div class="player-controls">
-        <button class="ctrl-btn" id="prevBtn" title="Назад">⏮</button>
-        <button class="ctrl-btn play" id="playBtn" title="Пуск/Пауза">▶</button>
-        <button class="ctrl-btn" id="nextBtn" title="Вперёд">⏭</button>
+        <button class="ctrl-btn" id="prevBtn" title="Назад">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+        </button>
+        <button class="ctrl-btn play" id="playBtn" title="Пуск/Пауза"></button>
+        <button class="ctrl-btn" id="nextBtn" title="Вперёд">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+        </button>
         <button class="speed-btn" id="speedBtn">1x</button>
-        <button class="ctrl-btn" id="sleepBtn" title="Таймер сна">☾</button>
+        <button class="ctrl-btn" id="sleepBtn" title="Таймер сна">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <span class="timer-badge" id="timerBadge"></span>
+        </button>
       </div>
     </div>
   </div>
@@ -736,7 +861,9 @@
   <aside class="drawer" id="drawer">
     <div class="drawer-head">
       <h2>Каталог</h2>
-      <button class="icon-btn" id="closeDrawerBtn">✕</button>
+      <button class="icon-btn" id="closeDrawerBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
     </div>
 
     <input type="text" class="search-input" id="searchInput" placeholder="Поиск по каталогу..." />
@@ -756,7 +883,7 @@
     <div class="drawer-list" id="drawerList"></div>
   </aside>
 
-  <!-- Модальное окно вставки текста -->
+  <!-- Модальное окно: Вставить текст -->
   <div class="modal-backdrop" id="pasteModal">
     <div class="modal">
       <div class="drawer-head">
@@ -765,13 +892,58 @@
       </div>
       <input type="text" class="search-input" id="pasteTitle" placeholder="Название книги или статьи" />
       <textarea id="pasteText" placeholder="Вставьте текст сюда..."></textarea>
-      <button class="primary-cta" id="savePasteBtn" style="justify-content:center;padding:12px;">Добавить в каталог</button>
+      <button class="primary-cta" id="savePasteBtn" style="padding:12px;">Добавить в каталог</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Таймер сна -->
+  <div class="modal-backdrop" id="sleepModal">
+    <div class="modal">
+      <div class="drawer-head">
+        <h2>Таймер сна</h2>
+        <button class="icon-btn" id="closeSleepBtn">✕</button>
+      </div>
+      <button class="menu-option" data-sleep="15">Через 15 минут</button>
+      <button class="menu-option" data-sleep="30">Через 30 минут</button>
+      <button class="menu-option" data-sleep="45">Через 45 минут</button>
+      <button class="menu-option" data-sleep="60">Через 60 минут</button>
+      <button class="menu-option danger" data-sleep="0">Выключить таймер</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Меню книги (три точки ⋮) -->
+  <div class="modal-backdrop" id="bookMenuModal">
+    <div class="modal">
+      <div class="drawer-head">
+        <h2 id="bookMenuTitle" style="font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Книга</h2>
+        <button class="icon-btn" id="closeBookMenuBtn">✕</button>
+      </div>
+      <button class="menu-option" id="renameBookBtn">Переименовать книгу</button>
+      <button class="menu-option" id="changeColorBtn">Сменить цвет обложки</button>
+      <button class="menu-option danger" id="deleteBookBtn">Удалить из каталога</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно: Переименовать -->
+  <div class="modal-backdrop" id="renameModal">
+    <div class="modal">
+      <div class="drawer-head">
+        <h2>Переименовать</h2>
+        <button class="icon-btn" id="closeRenameBtn">✕</button>
+      </div>
+      <input type="text" class="search-input" id="renameTitleInput" placeholder="Название" />
+      <input type="text" class="search-input" id="renameAuthorInput" placeholder="Автор (необязательно)" />
+      <button class="primary-cta" id="saveRenameBtn" style="padding:12px;">Сохранить</button>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
+    const SVG_PLAY = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
+    const SVG_PAUSE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>`;
+    const SVG_MORE = `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>`;
+
     const PALETTES = [
       ['#2b2369', '#5b3fd6', 'rgba(108, 99, 255, 0.45)'],
       ['#153b4e', '#267378', 'rgba(52, 211, 153, 0.35)'],
@@ -782,10 +954,12 @@
     const DEMO_TEXT = [
       "Ночь опустилась на холмы внезапно, словно кто-то погасил последний небесный светильник. Звёзды проступали сквозь густую синеву одна за другой, образуя узоры, древние как само время.",
       "Тот, кто отправляется в путь под покровом темноты, должен довериться не зрению, а тихому голосу внутри себя. Каждое созвездие на восточном склоне неба казалось вехой, оставленной предшественниками.",
-      "Тишина была почти осязаемой. Внизу, в долине, мерцали редкие огни далёкого селения, но здесь, на тропе, путник оставался наедине с ветром и спокойной уверенностью в завтрашнем рассвете."
+      "Тишина была почти осязаемой. Внизу, в долине, мерцали редкие огни далёкого селения, но здесь, на тропе, путник оставался наедине с ветром и спокойной уверенностью в завтрашнем рассвете.",
+      "Глава 2. Утренний ветер. Первые лучи коснулись вершин, окрасив камень в мягкий янтарный цвет. Дорога спускалась к реке, где в тумане уже слышался ровный шум воды.",
+      "Сделав глубокий вдох, он поправил ремень рюкзака и пошёл дальше, зная, что каждый новый поворот открывает историю, которую ещё предстоит прочитать."
     ].join("\n\n");
 
-    const STORAGE_KEY = 'voxbook_v3_state';
+    const STORAGE_KEY = 'voxbook_v4_state';
     const SPEEDS = [1, 1.25, 1.5, 1.75, 2, 0.85];
 
     let state = {
@@ -800,9 +974,15 @@
     let isPlaying = false;
     let currentUtterance = null;
     let fallbackTimer = null;
-    let sleepTimer = null;
-    let sleepMinutes = 0;
+    let sleepInterval = null;
+    let sleepEndTime = 0;
     let cachedVoices = [];
+    let menuBookId = null;
+
+    let pages = []; // массив диапазонов {start, end} по индексам предложений
+    let currentPage = 0;
+    let touchStartX = 0;
+    let touchStartY = 0;
 
     const $ = id => document.getElementById(id);
 
@@ -811,13 +991,17 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => t.classList.remove('show'), 2600);
+      showToast._t = setTimeout(() => t.classList.remove('show'), 2500);
     }
 
     function monogram(title) {
       const words = (title || 'VB').trim().split(/\s+/).filter(Boolean);
       if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
       return (title || 'VB').slice(0, 2).toUpperCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
 
     function splitSentences(text) {
@@ -830,13 +1014,14 @@
     function detectChapters(sentences) {
       const chapters = [];
       sentences.forEach((s, i) => {
-        if (/^(глава|часть|chapter|part|\d+\.)\s/i.test(s) && s.length < 90) {
+        if (/^(глава|часть|пролог|эпилог|chapter|part|\d+\.)\s/i.test(s) && s.length < 100) {
           chapters.push({ title: s, index: i });
         }
       });
       if (!chapters.length) {
-        for (let i = 0; i < sentences.length; i += 25) {
-          chapters.push({ title: `Фрагмент ${Math.floor(i / 25) + 1}`, index: i });
+        const step = Math.max(20, Math.ceil(sentences.length / 20));
+        for (let i = 0; i < sentences.length; i += step) {
+          chapters.push({ title: `Фрагмент ${i + 1}`, index: i });
         }
       }
       return chapters;
@@ -892,14 +1077,52 @@
       $('homeAuthor').textContent = book.author || 'Локальный файл';
       $('homeProgressChip').textContent = `${pct}%`;
       $('homeCountChip').textContent = `RU · ${book.sentences.length} фр.`;
-      $('homePlayBtn').textContent = isPlaying ? '⏸ Пауза' : '▶ Продолжить';
+
+      $('homePlayIcon').innerHTML = isPlaying ? SVG_PAUSE : SVG_PLAY;
+      $('homePlayText').textContent = isPlaying ? 'Пауза' : 'Продолжить';
+      $('playBtn').innerHTML = isPlaying ? SVG_PAUSE : SVG_PLAY;
 
       $('miniThumb').textContent = mono;
       $('playerTitle').textContent = book.title;
       $('playerSub').textContent = isPlaying ? `Озвучка · ${pct}%` : `Пауза · ${pct}%`;
       $('progressFill').style.width = `${pct}%`;
-      $('playBtn').textContent = isPlaying ? '⏸' : '▶';
       $('speedBtn').textContent = `${SPEEDS[state.speedIdx]}x`;
+    }
+
+    /* ---------- Постраничная вёрстка для свайпа ---------- */
+    function charsPerPage() {
+      const box = $('pageContent');
+      const w = box ? (box.clientWidth || 340) : 340;
+      const h = box ? (box.clientHeight || 420) : 420;
+      const avgCharW = state.fontSize * 0.54;
+      const lineH = state.fontSize * 1.72;
+      const cols = Math.max(20, Math.floor(w / avgCharW));
+      const rows = Math.max(6, Math.floor(h / lineH));
+      return Math.max(180, Math.floor(cols * rows * 0.78));
+    }
+
+    function paginate(book) {
+      const limit = charsPerPage();
+      const result = [];
+      let start = 0;
+      let acc = 0;
+      for (let i = 0; i < book.sentences.length; i++) {
+        const len = book.sentences[i].length + 1;
+        if (i > start && acc + len > limit) {
+          result.push({ start, end: i - 1 });
+          start = i;
+          acc = len;
+        } else {
+          acc += len;
+        }
+      }
+      result.push({ start, end: Math.max(0, book.sentences.length - 1) });
+      pages = result;
+    }
+
+    function findPageForIndex(idx) {
+      const p = pages.findIndex(pg => idx >= pg.start && idx <= pg.end);
+      return p >= 0 ? p : 0;
     }
 
     function renderReader() {
@@ -907,23 +1130,30 @@
       if (!book) return;
       document.documentElement.style.setProperty('--font-size', `${state.fontSize}px`);
       $('readerBook').textContent = book.title;
+
       const ch = [...book.chapters].reverse().find(c => c.index <= book.index) || book.chapters[0];
       $('readerChapter').textContent = ch ? ch.title : 'Текст';
 
-      const card = $('readerCard');
-      card.innerHTML = book.sentences.map((s, i) => {
-        const cls = i === book.index ? 'sentence active' : 'sentence';
+      paginate(book);
+      currentPage = findPageForIndex(book.index);
+      const pg = pages[currentPage] || { start: 0, end: 0 };
+
+      const content = $('pageContent');
+      let html = '';
+      for (let i = pg.start; i <= pg.end; i++) {
+        const s = book.sentences[i];
         if (i === book.index) {
           const words = s.split(' ').map((w, wi) => `<span class="word" data-w="${wi}">${escapeHtml(w)}</span>`).join(' ');
-          return `<span class="${cls}" data-i="${i}">${words}</span> `;
+          html += `<span class="sentence active" data-i="${i}">${words}</span> `;
+        } else {
+          html += `<span class="sentence" data-i="${i}">${escapeHtml(s)}</span> `;
         }
-        return `<span class="${cls}" data-i="${i}">${escapeHtml(s)}</span> `;
-      }).join('');
+      }
+      content.innerHTML = html;
 
-      card.querySelectorAll('.sentence').forEach(el => {
+      content.querySelectorAll('.sentence').forEach(el => {
         el.addEventListener('click', () => {
-          const idx = Number(el.dataset.i);
-          book.index = idx;
+          book.index = Number(el.dataset.i);
           saveState();
           renderHome();
           renderReader();
@@ -931,18 +1161,35 @@
         });
       });
 
-      const activeEl = card.querySelector('.sentence.active');
-      if (activeEl) activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      $('pageIndicator').textContent = `Стр. ${currentPage + 1} / ${pages.length}`;
+      $('pagePrevBtn').disabled = currentPage <= 0;
+      $('pageNextBtn').disabled = currentPage >= pages.length - 1;
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    function goToPage(pageIdx, dir) {
+      const book = getActiveBook();
+      if (!book || pageIdx < 0 || pageIdx >= pages.length) return;
+      const content = $('pageContent');
+      if (dir) {
+        content.classList.add(dir > 0 ? 'swipe-left' : 'swipe-right');
+        setTimeout(() => content.classList.remove('swipe-left', 'swipe-right'), 170);
+      }
+      book.index = pages[pageIdx].start;
+      saveState();
+      renderHome();
+      renderReader();
+      if (isPlaying) speakCurrent();
     }
 
+    /* ---------- Каталог / Главы / Закладки ---------- */
     function renderDrawer() {
       const list = $('drawerList');
       const book = getActiveBook();
       const q = state.search.trim().toLowerCase();
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === state.drawerTab);
+      });
 
       if (state.drawerTab === 'books') {
         const items = state.books.filter(b => b.title.toLowerCase().includes(q) || (b.author || '').toLowerCase().includes(q));
@@ -955,47 +1202,45 @@
                 <div class="item-title">${escapeHtml(b.title)}</div>
                 <div class="item-sub">${escapeHtml(b.author || 'Локальный файл')} · ${pct}%</div>
               </div>
-              ${state.books.length > 1 ? `<button class="del-btn" data-del="${b.id}" title="Удалить">✕</button>` : ''}
+              <button class="more-btn" data-more="${b.id}" title="Действия">${SVG_MORE}</button>
             </div>`;
         }).join('') || `<div class="item-sub" style="padding:12px;text-align:center;">Ничего не найдено</div>`;
 
         list.querySelectorAll('[data-book]').forEach(el => {
           el.addEventListener('click', e => {
-            if (e.target.dataset.del) return;
+            if (e.target.closest('[data-more]')) return;
             stopSpeech();
             state.activeBookId = el.dataset.book;
             saveState();
             renderHome();
-            renderReader();
-            closeDrawer();
             openScreen('reader');
+            closeDrawer();
           });
         });
-        list.querySelectorAll('[data-del]').forEach(btn => {
+        list.querySelectorAll('[data-more]').forEach(btn => {
           btn.addEventListener('click', e => {
             e.stopPropagation();
-            const id = btn.dataset.del;
-            state.books = state.books.filter(b => b.id !== id);
-            if (state.activeBookId === id) state.activeBookId = state.books[0]?.id || null;
-            saveState();
-            renderHome();
-            renderDrawer();
+            menuBookId = btn.dataset.more;
+            const b = state.books.find(x => x.id === menuBookId);
+            if (!b) return;
+            $('bookMenuTitle').textContent = b.title;
+            $('bookMenuModal').classList.add('open');
           });
         });
       } else if (state.drawerTab === 'chapters' && book) {
-        list.innerHTML = book.chapters.map(c => `
+        const filtered = book.chapters.filter(c => c.title.toLowerCase().includes(q));
+        list.innerHTML = filtered.map(c => `
           <div class="list-item" data-jump="${c.index}">
             <div class="item-meta">
               <div class="item-title">${escapeHtml(c.title)}</div>
               <div class="item-sub">Фрагмент ${c.index + 1}</div>
             </div>
-          </div>`).join('');
+          </div>`).join('') || `<div class="item-sub" style="padding:12px;text-align:center;">Главы не найдены</div>`;
         list.querySelectorAll('[data-jump]').forEach(el => {
           el.addEventListener('click', () => {
             book.index = Number(el.dataset.jump);
             saveState();
             renderHome();
-            renderReader();
             closeDrawer();
             openScreen('reader');
           });
@@ -1005,20 +1250,19 @@
           ? book.bookmarks.map((bm, bi) => `
               <div class="list-item" data-bm="${bm.index}">
                 <div class="item-meta">
-                  <div class="item-title">${escapeHtml(bm.text.slice(0, 60))}…</div>
+                  <div class="item-title">${escapeHtml((bm.text || '').slice(0, 60))}…</div>
                   <div class="item-sub">Фрагмент ${bm.index + 1}</div>
                 </div>
-                <button class="del-btn" data-delbm="${bi}">✕</button>
+                <button class="more-btn" data-delbm="${bi}" title="Удалить">✕</button>
               </div>`).join('')
           : `<div class="item-sub" style="padding:12px;text-align:center;">Закладок пока нет</div>`;
 
         list.querySelectorAll('[data-bm]').forEach(el => {
           el.addEventListener('click', e => {
-            if (e.target.dataset.delbm !== undefined) return;
+            if (e.target.closest('[data-delbm]')) return;
             book.index = Number(el.dataset.bm);
             saveState();
             renderHome();
-            renderReader();
             closeDrawer();
             openScreen('reader');
           });
@@ -1037,10 +1281,11 @@
     function openScreen(name) {
       $('homeScreen').classList.toggle('active', name === 'home');
       $('readerScreen').classList.toggle('active', name === 'reader');
-      if (name === 'reader') renderReader();
+      if (name === 'reader') requestAnimationFrame(renderReader);
     }
 
-    function openDrawer() {
+    function openDrawer(tab) {
+      if (tab) state.drawerTab = tab;
       renderDrawer();
       $('drawer').classList.add('open');
       $('drawerBackdrop').classList.add('open');
@@ -1050,7 +1295,47 @@
       $('drawerBackdrop').classList.remove('open');
     }
 
-    /* ---------- Озвучка (исправлено для iOS Safari и Android Chrome) ---------- */
+    /* ---------- Таймер сна ---------- */
+    function updateSleepUI() {
+      const btn = $('sleepBtn');
+      const badge = $('timerBadge');
+      if (!sleepEndTime) {
+        btn.classList.remove('timer-on');
+        badge.textContent = '';
+        return;
+      }
+      const leftMs = sleepEndTime - Date.now();
+      if (leftMs <= 0) {
+        clearSleepTimer();
+        stopSpeech();
+        showToast('Таймер сна остановил озвучку');
+        return;
+      }
+      const leftMin = Math.ceil(leftMs / 60000);
+      btn.classList.add('timer-on');
+      badge.textContent = `${leftMin}м`;
+    }
+
+    function clearSleepTimer() {
+      sleepEndTime = 0;
+      clearInterval(sleepInterval);
+      sleepInterval = null;
+      updateSleepUI();
+    }
+
+    function setSleepTimer(minutes) {
+      clearSleepTimer();
+      if (minutes > 0) {
+        sleepEndTime = Date.now() + minutes * 60000;
+        sleepInterval = setInterval(updateSleepUI, 5000);
+        updateSleepUI();
+        showToast(`Таймер сна: ${minutes} мин.`);
+      } else {
+        showToast('Таймер сна выключен');
+      }
+    }
+
+    /* ---------- Озвучка ---------- */
     function loadVoices() {
       if (!('speechSynthesis' in window)) return;
       cachedVoices = window.speechSynthesis.getVoices() || [];
@@ -1062,11 +1347,7 @@
 
     function pickRussianVoice() {
       if (!cachedVoices.length) loadVoices();
-      return (
-        cachedVoices.find(v => /^ru[-_]RU/i.test(v.lang)) ||
-        cachedVoices.find(v => /^ru/i.test(v.lang)) ||
-        null
-      );
+      return cachedVoices.find(v => /^ru[-_]RU/i.test(v.lang)) || cachedVoices.find(v => /^ru/i.test(v.lang)) || null;
     }
 
     function clearFallback() {
@@ -1099,22 +1380,17 @@
 
       const u = new SpeechSynthesisUtterance(text);
       const ruVoice = pickRussianVoice();
-      if (ruVoice) {
-        u.voice = ruVoice;
-        u.lang = ruVoice.lang;
-      } else {
-        u.lang = 'ru-RU';
-      }
+      if (ruVoice) { u.voice = ruVoice; u.lang = ruVoice.lang; }
+      else { u.lang = 'ru-RU'; }
       u.rate = SPEEDS[state.speedIdx];
-      u.pitch = 1;
 
       u.onboundary = e => {
         if (e.name !== 'word') return;
         const before = text.slice(0, e.charIndex).trim();
         const wordIdx = before ? before.split(/\s+/).length : 0;
-        const card = $('readerCard');
-        card.querySelectorAll('.word.active').forEach(w => w.classList.remove('active'));
-        const activeW = card.querySelector(`.word[data-w="${wordIdx}"]`);
+        const box = $('pageContent');
+        box.querySelectorAll('.word.active').forEach(w => w.classList.remove('active'));
+        const activeW = box.querySelector(`.word[data-w="${wordIdx}"]`);
         if (activeW) activeW.classList.add('active');
       };
 
@@ -1142,13 +1418,8 @@
       };
 
       currentUtterance = u;
-      try {
-        window.speechSynthesis.speak(u);
-      } catch (e) {
-        showToast('Нажмите «Пуск» ещё раз для запуска звука');
-      }
+      try { window.speechSynthesis.speak(u); } catch (e) {}
 
-      // Страховка, если мобильный браузер не прислал onend
       const estMs = Math.max(4000, Math.round((text.length * 95) / SPEEDS[state.speedIdx]) + 2500);
       fallbackTimer = setTimeout(() => {
         if (isPlaying && !window.speechSynthesis.speaking) advance();
@@ -1161,18 +1432,15 @@
       renderHome();
       speakCurrent();
     }
-
     function toggleSpeech() {
       if (isPlaying) stopSpeech();
       else startSpeech();
     }
 
-    /* ---------- Загрузка файлов (исправлено для iPhone и Android) ---------- */
+    /* ---------- Загрузка файлов ---------- */
     async function decodeBytes(buffer) {
       const utf8 = new TextDecoder('utf-8', { fatal: false }).decode(buffer);
-      // Если много знаков замены  — пробуем Windows-1251 (частая кодировка русских TXT/FB2)
-      const bad = (utf8.match(/\uFFFD/g) || []).length;
-      if (bad > 5) {
+      if ((utf8.match(/\uFFFD/g) || []).length > 5) {
         try { return new TextDecoder('windows-1251').decode(buffer); } catch (e) {}
       }
       return utf8;
@@ -1196,9 +1464,7 @@
         const buffer = await file.arrayBuffer();
         const rawText = await decodeBytes(buffer);
         let text = rawText;
-        if (ext === 'fb2' || ext === 'xml' || ext === 'html' || ext === 'htm') {
-          text = extractTextFromHtmlOrXml(rawText);
-        }
+        if (['fb2', 'xml', 'html', 'htm'].includes(ext)) text = extractTextFromHtmlOrXml(rawText);
         const sents = splitSentences(text);
         if (!sents.length || (sents.length === 1 && sents[0].length < 3)) {
           showToast('Не удалось прочитать текст. Попробуйте TXT или FB2');
@@ -1218,18 +1484,18 @@
         state.activeBookId = newBook.id;
         saveState();
         renderHome();
-        renderDrawer();
         closeDrawer();
         openScreen('reader');
         showToast(`Загружено: ${name}`);
       } catch (e) {
-        showToast('Ошибка чтения файла на устройстве');
+        showToast('Ошибка чтения файла');
       }
     }
 
     /* ---------- События ---------- */
-    $('openCatalogHome').addEventListener('click', openDrawer);
-    $('openCatalogReader').addEventListener('click', openDrawer);
+    $('openCatalogHome').addEventListener('click', () => openDrawer('books'));
+    $('openChaptersBtn').addEventListener('click', () => openDrawer('chapters'));
+    $('readerTitleTap').addEventListener('click', () => openDrawer('chapters'));
     $('closeDrawerBtn').addEventListener('click', closeDrawer);
     $('drawerBackdrop').addEventListener('click', closeDrawer);
 
@@ -1237,10 +1503,7 @@
     $('heroCover').addEventListener('click', () => openScreen('reader'));
     $('playerInfo').addEventListener('click', () => openScreen('reader'));
 
-    $('homePlayBtn').addEventListener('click', () => {
-      openScreen('reader');
-      toggleSpeech();
-    });
+    $('homePlayBtn').addEventListener('click', () => { openScreen('reader'); toggleSpeech(); });
     $('playBtn').addEventListener('click', toggleSpeech);
 
     $('prevBtn').addEventListener('click', () => {
@@ -1270,17 +1533,76 @@
       if (isPlaying) speakCurrent();
     });
 
-    $('sleepBtn').addEventListener('click', () => {
-      const opts = [0, 15, 30, 60];
-      const next = opts[(opts.indexOf(sleepMinutes) + 1) % opts.length];
-      sleepMinutes = next;
-      clearTimeout(sleepTimer);
-      if (next > 0) {
-        sleepTimer = setTimeout(() => { stopSpeech(); showToast('Таймер сна остановил озвучку'); }, next * 60000);
-        showToast(`Таймер сна: ${next} мин.`);
-      } else {
-        showToast('Таймер сна выключен');
+    // Свайп страниц в читалке
+    $('readerCard').addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].clientX;
+      touchStartY = e.changedTouches[0].clientY;
+    }, { passive: true });
+    $('readerCard').addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) goToPage(currentPage + 1, 1);
+        else goToPage(currentPage - 1, -1);
       }
+    }, { passive: true });
+
+    $('pagePrevBtn').addEventListener('click', () => goToPage(currentPage - 1, -1));
+    $('pageNextBtn').addEventListener('click', () => goToPage(currentPage + 1, 1));
+
+    // Таймер сна
+    $('sleepBtn').addEventListener('click', () => $('sleepModal').classList.add('open'));
+    $('closeSleepBtn').addEventListener('click', () => $('sleepModal').classList.remove('open'));
+    document.querySelectorAll('[data-sleep]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setSleepTimer(Number(btn.dataset.sleep));
+        $('sleepModal').classList.remove('open');
+      });
+    });
+
+    // Меню книги (три точки)
+    $('closeBookMenuBtn').addEventListener('click', () => $('bookMenuModal').classList.remove('open'));
+    $('renameBookBtn').addEventListener('click', () => {
+      const b = state.books.find(x => x.id === menuBookId);
+      if (!b) return;
+      $('bookMenuModal').classList.remove('open');
+      $('renameTitleInput').value = b.title;
+      $('renameAuthorInput').value = b.author || '';
+      $('renameModal').classList.add('open');
+    });
+    $('closeRenameBtn').addEventListener('click', () => $('renameModal').classList.remove('open'));
+    $('saveRenameBtn').addEventListener('click', () => {
+      const b = state.books.find(x => x.id === menuBookId);
+      if (!b) return;
+      const newTitle = $('renameTitleInput').value.trim();
+      if (newTitle) b.title = newTitle;
+      b.author = $('renameAuthorInput').value.trim() || 'Локальный файл';
+      $('renameModal').classList.remove('open');
+      saveState();
+      renderHome();
+      renderDrawer();
+      showToast('Сохранено');
+    });
+    $('changeColorBtn').addEventListener('click', () => {
+      const b = state.books.find(x => x.id === menuBookId);
+      if (!b) return;
+      b.palette = ((b.palette || 0) + 1) % PALETTES.length;
+      saveState();
+      renderHome();
+      showToast('Цвет обложки обновлён');
+    });
+    $('deleteBookBtn').addEventListener('click', () => {
+      if (state.books.length <= 1) {
+        showToast('Нельзя удалить последнюю книгу');
+        return;
+      }
+      state.books = state.books.filter(x => x.id !== menuBookId);
+      if (state.activeBookId === menuBookId) state.activeBookId = state.books[0]?.id || null;
+      $('bookMenuModal').classList.remove('open');
+      saveState();
+      renderHome();
+      renderDrawer();
+      showToast('Книга удалена');
     });
 
     $('fontDownBtn').addEventListener('click', () => {
@@ -1309,8 +1631,6 @@
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
         state.drawerTab = btn.dataset.tab;
         renderDrawer();
       });
@@ -1347,7 +1667,6 @@
       $('pasteModal').classList.remove('open');
       saveState();
       renderHome();
-      renderDrawer();
       closeDrawer();
       openScreen('reader');
       showToast(`Добавлено: ${title}`);
