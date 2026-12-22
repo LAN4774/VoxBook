@@ -1112,7 +1112,7 @@
       "Сделав глубокий вдох, он поправил ремень рюкзака и пошёл дальше, зная, что каждый новый поворот открывает историю, которую ещё предстоит прочитать."
     ].join("\n");
 
-    const STORAGE_KEY = 'voxbook_v7_state';
+    const STORAGE_KEY = 'voxbook_v8_state';
     const SPEEDS = [1, 1.25, 1.5, 1.75, 2, 0.85];
 
     let state = {
@@ -1709,6 +1709,18 @@
       renderHome();
     }
 
+    function getEdgeChunk(book, startIdx, maxChars = 400) {
+      let text = book.sentences[startIdx] || '';
+      let endIdx = startIdx;
+      while (endIdx + 1 < book.sentences.length) {
+        const next = book.sentences[endIdx + 1];
+        if (text.length + next.length + 1 > maxChars) break;
+        text += ' ' + next;
+        endIdx++;
+      }
+      return { text, endIdx };
+    }
+
     async function fetchEdgeBlob(text, voice, speed, signal) {
       const key = `${voice}|${speed}|${text}`;
       if (ttsCache.has(key)) return ttsCache.get(key);
@@ -1718,30 +1730,39 @@
         signal,
         body: JSON.stringify({ input: text, voice, speed })
       });
-      if (!res.ok) throw new Error('Edge server error ' + res.status);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       const blob = await res.blob();
-      if (ttsCache.size > 15) {
-        const firstKey = ttsCache.keys().next().value;
-        ttsCache.delete(firstKey);
-      }
+      if (ttsCache.size > 15) ttsCache.delete(ttsCache.keys().next().value);
       ttsCache.set(key, blob);
       return blob;
     }
 
-    function preloadNextEdge(book) {
+    function preloadNextEdge(book, afterIdx) {
       if (!book || state.ttsEngine !== 'edge') return;
-      const nextIdx = book.index + 1;
-      if (nextIdx >= book.sentences.length) return;
-      const nextText = book.sentences[nextIdx];
-      fetchEdgeBlob(nextText, state.edgeVoice, SPEEDS[state.speedIdx]).catch(() => {});
+      const nextStart = afterIdx + 1;
+      if (nextStart >= book.sentences.length) return;
+      const { text } = getEdgeChunk(book, nextStart, 400);
+      fetchEdgeBlob(text, state.edgeVoice, SPEEDS[state.speedIdx]).catch(() => {});
     }
 
-    async function speakWithEdge(book, text) {
+    function unlockMobileAudio() {
+      try {
+        edgeAudio.src = 'data:audio/mp3;base64,//uQxAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAACcQCAAMEAAAC';
+        edgeAudio.play().then(() => {
+          edgeAudio.pause();
+          edgeAudio.currentTime = 0;
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    async function speakWithEdge(book) {
       stopEdgeAudio();
       edgeAbortCtrl = new AbortController();
 
+      const { text, endIdx } = getEdgeChunk(book, book.index, 400);
+
       const wakeTimer = setTimeout(() => {
-        if (isPlaying) showToast('Пробуждаю сервер озвучки…');
+        if (isPlaying) showToast('Загружаю аудио с сервера…');
       }, 4500);
 
       let blob;
@@ -1756,8 +1777,8 @@
       edgeAudio.src = edgeAudioUrl;
       edgeAudio.onended = () => {
         if (!isPlaying) return;
-        if (book.index < book.sentences.length - 1) {
-          book.index++;
+        if (endIdx < book.sentences.length - 1) {
+          book.index = endIdx + 1;
           saveState();
           renderHome();
           if ($('readerScreen').classList.contains('active')) renderReader();
@@ -1772,46 +1793,42 @@
         showToast('Ошибка аудио — читаю голосом устройства');
         speakWithBrowser(book, text);
       };
-      await edgeAudio.play();
-      preloadNextEdge(book);
+
+      try {
+        await edgeAudio.play();
+        preloadNextEdge(book, endIdx);
+      } catch (playErr) {
+        showToast('Нажмите ▶ ещё раз (защита браузера)');
+        stopSpeech();
+      }
     }
 
-    function speakWithBrowser(book, text) {
+    function speakWithBrowser(book, _text) {
       if (!('speechSynthesis' in window)) {
         showToast('Браузер не поддерживает озвучку');
         stopSpeech();
         return;
       }
       clearFallback();
-      try { window.speechSynthesis.cancel(); } catch (e) {}
 
+      const { text, endIdx } = getEdgeChunk(book, book.index, 450);
       const u = new SpeechSynthesisUtterance(text);
       const ruVoice = pickRussianVoice();
       if (ruVoice) { u.voice = ruVoice; u.lang = ruVoice.lang; }
       else { u.lang = 'ru-RU'; }
       u.rate = SPEEDS[state.speedIdx];
 
-      u.onboundary = e => {
-        if (e.name !== 'word') return;
-        const before = text.slice(0, e.charIndex).trim();
-        const wordIdx = before ? before.split(/\s+/).length : 0;
-        const box = $('pageContent');
-        box.querySelectorAll('.word.active').forEach(w => w.classList.remove('active'));
-        const activeW = box.querySelector(`.word[data-w="${wordIdx}"]`);
-        if (activeW) activeW.classList.add('active');
-      };
-
       let advanced = false;
       const advance = () => {
         if (advanced || !isPlaying) return;
         advanced = true;
         clearFallback();
-        if (book.index < book.sentences.length - 1) {
-          book.index++;
+        if (endIdx < book.sentences.length - 1) {
+          book.index = endIdx + 1;
           saveState();
           renderHome();
           if ($('readerScreen').classList.contains('active')) renderReader();
-          speakCurrent();
+          speakWithBrowser(book);
         } else {
           stopSpeech();
           showToast('Книга завершена');
@@ -1827,7 +1844,7 @@
       currentUtterance = u;
       try { window.speechSynthesis.speak(u); } catch (e) {}
 
-      const estMs = Math.max(4000, Math.round((text.length * 95) / SPEEDS[state.speedIdx]) + 2500);
+      const estMs = Math.max(5000, Math.round((text.length * 95) / SPEEDS[state.speedIdx]) + 3000);
       fallbackTimer = setTimeout(() => {
         if (isPlaying && !window.speechSynthesis.speaking) advance();
       }, estMs);
@@ -1836,22 +1853,22 @@
     function speakCurrent() {
       const book = getActiveBook();
       if (!book || !book.sentences.length) return;
-      const text = book.sentences[book.index];
       updateMediaSession(book);
 
       if (state.ttsEngine === 'edge') {
-        speakWithEdge(book, text).catch(err => {
+        speakWithEdge(book).catch(err => {
           if (err && err.name === 'AbortError') return;
           if (!isPlaying) return;
           showToast('Сервер недоступен — читаю голосом устройства');
-          speakWithBrowser(book, text);
+          speakWithBrowser(book);
         });
       } else {
-        speakWithBrowser(book, text);
+        speakWithBrowser(book);
       }
     }
 
     function startSpeech() {
+      unlockMobileAudio();
       isPlaying = true;
       document.body.classList.add('playing');
       renderHome();
